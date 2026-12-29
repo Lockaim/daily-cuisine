@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Daily Cuisine — Nutrition, planning et mode cuisine</title>
+  <meta name="description" content="Application unifiée hors-ligne pour calculer ses besoins nutritionnels, planifier ses repas, générer sa liste de courses et cuisiner pas à pas avec minuteurs.">
+  <meta name="theme-color" content="#0e1214">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Daily Cuisine">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e1214'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%2366c99b' stroke-width='5'/%3E%3Cpath d='M32 20v12l8 5' fill='none' stroke='%2366c99b' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23e2b45a'/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header id="hd">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+        <circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.8"></circle>
+        <path d="M16 9.5v6.5l4.5 3" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      <strong>Daily Cuisine</strong>
+    </div>
+    <span class="sy" id="sync-status">Local uniquement</span>
+    <div class="hd-actions">
+      <button type="button" class="icon-btn" id="btn-undo" data-act="undo" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button>
+      <button type="button" class="icon-btn" id="btn-theme" data-act="theme" title="Changer de thème" aria-label="Changer de thème">☀</button>
+      <button type="button" class="tv-btn" id="btn-tv" data-act="tv" title="Mode TV cuisine (T)">TV</button>
+      <button type="button" class="icon-btn" id="btn-set" data-act="set" title="Paramètres" aria-label="Paramètres">⚙</button>
+    </div>
+  </header>
+
+  <nav id="nav" aria-label="Navigation principale">
+    <button type="button" data-act="view" data-v="day" id="nav-day" title="Jour (J)">
+      <span class="nav-ico" aria-hidden="true">◷</span><span>Jour</span>
+    </button>
+    <button type="button" data-act="view" data-v="week" id="nav-week" title="Semaine (W)">
+      <span class="nav-ico" aria-hidden="true">▦</span><span>Semaine</span>
+    </button>
+    <button type="button" data-act="view" data-v="recipes" id="nav-recipes" title="Recettes et Batch (R)">
+      <span class="nav-ico" aria-hidden="true">≡</span><span>Recettes</span>
+    </button>
+    <button type="button" data-act="view" data-v="shop" id="nav-shop" title="Courses (C)">
+      <span class="nav-ico" aria-hidden="true">☑</span><span>Courses</span>
+    </button>
+    <button type="button" data-act="view" data-v="profile" id="nav-profile" title="Besoins et profil (P)">
+      <span class="nav-ico" aria-hidden="true">◎</span><span>Besoins</span>
+    </button>
+  </nav>
+
+  <main id="main"></main>
+  <aside id="panel" hidden aria-label="Édition du repas"></aside>
+  <dialog id="dlg"></dialog>
+  <section id="cook" hidden role="dialog" aria-modal="true" aria-label="Mode cuisine"></section>
+  <div id="tray" aria-live="polite"></div>
+  <div id="toast" hidden role="status"></div>
+  <noscript>Cette application nécessite JavaScript pour fonctionner.</noscript>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-29T00:00:00.000Z",
+  "profile": {
+    "sex": "m",
+    "age": 22,
+    "heightCm": 175,
+    "weightKg": 73.5,
+    "pal": 1.55,
+    "goal": 1,
+    "cyclePhase": "none"
+  },
+  "diet": {
+    "excl": [
+      "lait",
+      "fromage",
+      "parmesan",
+      "emmental",
+      "mozzarella",
+      "comté",
+      "gruyère",
+      "beurre",
+      "crème fraîche",
+      "crème liquide",
+      "mascarpone",
+      "ricotta",
+      "lactose",
+      "feta",
+      "chèvre",
+      "yaourt laitier",
+      "courgette",
+      "courge",
+      "potiron",
+      "potimarron",
+      "butternut",
+      "citrouille",
+      "pâtisson",
+      "poivron",
+      "paprika",
+      "piment",
+      "cayenne",
+      "piquillo",
+      "espelette"
+    ],
+    "white": [
+      "boisson d'avoine",
+      "boisson soja",
+      "boisson de soja",
+      "lait d'avoine",
+      "lait de soja",
+      "lait d'amande",
+      "lait de coco",
+      "crème de soja",
+      "crème d'avoine",
+      "yaourt au soja",
+      "yaourt soja",
+      "whey",
+      "beurre de cacahuète",
+      "purée de cacahuète",
+      "beurre d'amande",
+      "chocolat noir sans lait"
+    ]
+  },
+  "slots": [
+    { "id": "petit-dejeuner", "time": "08:00", "label": "Petit-déjeuner" },
+    { "id": "collation", "time": "10:00", "label": "Collation matin" },
+    { "id": "midi", "time": "12:30", "label": "Repas midi" },
+    { "id": "gouter", "time": "16:30", "label": "Goûter" },
+    { "id": "soir", "time": "20:00", "label": "Repas soir" }
+  ],
+  "recipes": {
+    "pancakes": {
+      "id": "pancakes",
+      "title": "Pancakes protéinés avoine & banane",
+      "portions": 1,
+      "prepMin": 5,
+      "cookMin": 10,
+      "storage": "minute",
+      "prepNote": "Servir avec compote sans sucres ajoutés ou fruits rouges surgelés.",
+      "nutritionPerPortion": { "kcal": 420, "p": 33, "c": 49, "f": 10 },
+      "ingredients": [
+        { "name": "Flocons d'avoine", "q": 50, "u": "g", "group": "Pancakes" },
+        { "name": "Whey vanille", "q": 30, "u": "g", "group": "Pancakes" },
+        { "name": "Banane mûre", "q": 1, "u": "", "group": "Pancakes" },
+        { "name": "Œufs", "q": 2, "u": "", "group": "Pancakes" },
+        { "name": "Boisson d'avoine", "q": 70, "u": "ml", "group": "Pancakes" },
+        { "name": "Levure chimique", "q": 0.5, "u": "c. à c.", "group": "Pancakes" }
+      ],
+      "steps": [
+        { "text": "Placez les flocons d'avoine, la whey vanille, la banane mûre, les œufs, la boisson d'avoine et la levure dans le blender.", "ingredients": ["Flocons d'avoine", "Whey vanille", "Banane mûre", "Œufs", "Boisson d'avoine", "Levure chimique"] },
+        { "text": "Mixez 1 min jusqu'à obtenir une pâte lisse et homogène, puis laissez reposer 2 min.", "ingredients": [] },
+        { "text": "Chauffez une poêle antiadhésive et versez de petites louches. Cuisez 2 min par face à feu moyen jusqu'à coloration dorée.", "ingredients": [] }
+      ],
+      "updatedAt": "2026-12-29T00:00:00.000Z"
+    },
+    "fruit-olea": {
+      "id": "fruit-olea",
+      "title": "Fruit de saison + oléagineux",
+      "portions": 1,
+      "prepMin": 1,
+      "cookMin": 0,
+      "storage": "placard",
+      "prepNote": "À glisser dans le sac pour la pause de 10 h.",
+      "nutritionPerPortion": { "kcal": 215, "p": 5, "c": 19, "f": 13 },
+      "ingredients": [
+        { "name": "Pomme ou clémentine", "q": 1, "u": "", "group": "Collations" },
+        { "name": "Amandes ou noix de cajou", "q": 25, "u": "g", "group": "Collations" }
+      ],
+      "steps": [
+        { "text": "Rincez le fruit et préparez la portion d'oléagineux.", "ingredients": ["Pomme ou clémentine", "Amandes ou noix de cajou"] }
+      ],
+      "updatedAt": "2026-12-29T00:00:00.000Z"
+    },
+    "yaourt-soja": {
+      "id": "yaourt-soja",
+      "title": "Yaourt soja, flocons et cacahuète",
+      "portions": 1,
+      "prepMin": 3,
+      "cookMin": 0,
+      "storage": "frigo",
+      "prepNote": "Parfait avant l'entraînement ou en goûter.",
+      "nutritionPerPortion": { "kcal": 340, "p": 15, "c": 39, "f": 14 },
+      "ingredients": [
+        { "name": "Yaourt au soja", "q": 180, "u": "g", "group": "Collations" },
+        { "name": "Flocons d'avoine", "q": 25, "u": "g", "group": "Pancakes" },
+        { "name": "Purée de cacahuète 100 %", "q": 1, "u": "c. à s.", "group": "Collations" },
+        { "name": "Banane ou compote", "q": 1, "u": "", "group": "Collations" }
+      ],
+      "steps": [
+        { "text": "Versez le yaourt au soja dans un bol et ajoutez les flocons d'avoine.", "ingredients": ["Yaourt au soja", "Flocons d'avoine"] },
+        { "text": "Ajoutez la purée de cacahuète et la banane en rondelles (ou la compote). Mélangez et servez.", "ingredients": ["Purée de cacahuète 100 %", "Banane ou compote"] }
+      ],
+      "updatedAt": "2026-12-29T00:00:00.000Z"
+    },
+    "boeuf-bolo": {
+      "id": "boeuf-bolo",
+      "title": "Bœuf haché bolognaise + pâtes complètes + brocolis",
+      "portions": 3,
+      "prepMin": 10,
+      "cookMin": 20,
+      "storage": "frigo",
+      "prepNote": "Préparé au batch du dimanche, en boîtes au frigo (réchauffer 3 min).",
+      "nutritionPerPortion": { "kcal": 615, "p": 45, "c": 68, "f": 18 },
+      "ingredients": [
+        { "name": "Bœuf haché", "q": 480, "u": "g", "group": "Protéines & poisson" },
+        { "name": "Coulis de tomate nature", "q": 300, "u": "ml", "group": "Sans lactose & épicerie" },
+        { "name": "Oignon", "q": 1, "u": "", "group": "Féculents & légumes" },
+        { "name": "Levure maltée", "q": 3, "u": "c. à s.", "group": "Sans lactose & épicerie" },
+        { "name": "Pâtes complètes", "q": 240, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Brocolis", "q": 450, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Huile d'olive", "q": 1.5, "u": "c. à s.", "group": "Sans lactose & épicerie" }
+      ],
+      "steps": [
+        { "text": "Portez une casserole d'eau salée à ébullition et cuisez les pâtes complètes 9 min.", "ingredients": ["Pâtes complètes"] },
+        { "text": "Faites revenir l'oignon émincé dans l'huile d'olive 3 min à feu moyen.", "ingredients": ["Oignon", "Huile d'olive"] },
+        { "text": "Ajoutez le bœuf haché et saisissez 5 min en émiettant bien à la spatule.", "ingredients": ["Bœuf haché"] },
+        { "text": "Versez le coulis de tomate nature et laissez mijoter 10 min à feu doux. Hors du feu, ajoutez la levure maltée.", "ingredients": ["Coulis de tomate nature", "Levure maltée"] },
+        { "text": "En parallèle, cuisez les brocolis à la vapeur 6 min. Répartissez en boîtes.", "ingredients": ["Brocolis"] }
+      ],
+      "updatedAt": "2026-12-29T00:00:00.000Z"
+    },
+    "poulet-champi": {
+      "id": "poulet-champi",
+      "title": "Poulet crème de soja & champignons + riz + haricots verts",
+      "portions": 4,
+      "prepMin": 12,
+      "cookMin": 22,
+      "storage": "frigo",
+      "prepNote": "Préparé au batch du dimanche : 3 boîtes au frigo et 1 boîte au congélateur.",
+      "nutritionPerPortion": { "kcal": 560, "p": 44, "c": 62, "f": 15 },
+      "ingredients": [
+        { "name": "Poulet (dés)", "q": 600, "u": "g", "group": "Protéines & poisson" },
+        { "name": "Crème de soja", "q": 300, "u": "ml", "group": "Sans lactose & épicerie" },
+        { "name": "Champignons", "q": 400, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Riz basmati", "q": 300, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Haricots verts", "q": 500, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Huile d'olive", "q": 2, "u": "c. à s.", "group": "Sans lactose & épicerie" }
+      ],
+      "steps": [
+        { "text": "Rincez le riz basmati et cuisez-le 11 min à feu doux à couvert, puis laissez reposer 3 min.", "ingredients": ["Riz basmati"] },
+        { "text": "Saisissez les dés de poulet dans l'huile d'olive 6 min à feu vif. Réservez. Lavez-vous les mains après la viande crue.", "ingredients": ["Poulet (dés)", "Huile d'olive"] },
+        { "text": "Dans la même poêle, faites dorer les champignons émincés 6 min.", "ingredients": ["Champignons"] },
+        { "text": "Remettez le poulet, versez la crème de soja et laissez mijoter 8 min à feu doux. Vérifiez que le poulet est cuit à cœur (74 °C).", "ingredients": ["Poulet (dés)", "Crème de soja"] },
+        { "text": "Cuisez les haricots verts vapeur 6 min. Répartissez en 4 boîtes (3 frigo, 1 congélateur).", "ingredients": ["Haricots verts"] }
+      ],
+      "updatedAt": "2026-12-29T00:00:00.000Z"
+    },
+    "thon-olives": {
+      "id": "thon-olives",
+      "title": "Thon aux olives + semoule + carottes, concombre & avocat",
+      "portions": 1,
+      "prepMin": 8,
+      "cookMin": 5,
+      "storage": "minute",
+      "prepNote": "Assiette froide express prête en 10 min.",
+      "nutritionPerPortion": { "kcal": 540, "p": 35, "c": 52, "f": 21 },
+      "ingredients": [
+        { "name": "Thon aux olives", "q": 1, "u": "boîte", "group": "Protéines & poisson" },
+        { "name": "Semoule", "q": 70, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Carottes râpées", "q": 100, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Concombre", "q": 100, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Avocat", "q": 0.5, "u": "", "group": "Féculents & légumes" },
+        { "name": "Jeunes pousses", "q": 40, "u": "g", "group": "Féculents & légumes" }
+      ],
+      "steps": [
+        { "text": "Versez un volume d'eau bouillante sur la semoule, couvrez et laissez gonfler 5 min.", "ingredients": ["Semoule"] },
+        { "text": "Coupez le concombre en dés et l'avocat en tranches.", "ingredients": ["Concombre", "Avocat"] },
+        { "text": "Assemblez la semoule égrainée avec le thon aux olives, les carottes râpées, le concombre, l'avocat et les jeunes pousses.", "ingredients": ["Thon aux olives", "Carottes râpées", "Jeunes pousses"] }
+      ],
+      "updatedAt": "2026-12-29T00:00:00.000Z"
+    },
+    "porc-moutarde": {
+      "id": "porc-moutarde",
+      "title": "Porc moutarde + patate douce + épinards",
+      "portions": 2,
+      "prepMin": 8,
+      "cookMin": 18,
+      "storage": "frigo",
+      "prepNote": "Préparé au second batch jeudi ou vendredi.",
+      "nutritionPerPortion": { "kcal": 555, "p": 38, "c": 56, "f": 20 },
+      "ingredients": [
+        { "name": "Porc (tranches)", "q": 4, "u": "tranche", "group": "Protéines & poisson" },
+        { "name": "Moutarde", "q": 2, "u": "c. à s.", "group": "Sans lactose & épicerie" },
+        { "name": "Patate douce", "q": 500, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Épinards", "q": 300, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Huile d'olive", "q": 1, "u": "c. à s.", "group": "Sans lactose & épicerie" }
+      ],
+      "steps": [
+        { "text": "Coupez les patates douces en dés, mélangez avec l'huile d'olive et cuisez 15 min à 200 °C (four ou air fryer).", "ingredients": ["Patate douce", "Huile d'olive"] },
+        { "text": "Badigeonnez les tranches de porc de moutarde et saisissez-les 3 min par face.", "ingredients": ["Porc (tranches)", "Moutarde"] },
+        { "text": "Faites tomber les épinards à la poêle 2 min avec une pincée de sel.", "ingredients": ["Épinards"] }
+      ],
+      "updatedAt": "2026-12-29T00:00:00.000Z"
+    },
+    "saumon-patate": {
+      "id": "saumon-patate",
+      "title": "Pavé de saumon + patate douce + épinards & carottes",
+      "portions": 1,
+      "prepMin": 6,
+      "cookMin": 16,
+      "storage": "minute",
+      "prepNote": "Issu du bloc hypertrophie S1 (second-cerveau).",
+      "nutritionPerPortion": { "kcal": 690, "p": 42, "c": 72, "f": 26 },
+      "ingredients": [
+        { "name": "Pavé de saumon", "q": 160, "u": "g", "group": "Protéines & poisson" },
+        { "name": "Patate douce", "q": 300, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Épinards", "q": 125, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Carottes", "q": 125, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Huile de colza", "q": 1, "u": "c. à c.", "group": "Sans lactose & épicerie" }
+      ],
+      "steps": [
+        { "text": "Coupez la patate douce en dés et cuisez-la 15 min à 200 °C (four ou air fryer).", "ingredients": ["Patate douce"] },
+        { "text": "Saisissez le pavé de saumon 4 min côté peau puis 3 min côté chair.", "ingredients": ["Pavé de saumon"] },
+        { "text": "Faites sauter les carottes en rondelles fines et les épinards à l'huile de colza 4 min.", "ingredients": ["Carottes", "Épinards", "Huile de colza"] }
+      ],
+      "updatedAt": "2026-12-29T00:00:00.000Z"
+    },
+    "colin-riz": {
+      "id": "colin-riz",
+      "title": "Colin citron-aneth + riz + haricots verts",
+      "portions": 1,
+      "prepMin": 4,
+      "cookMin": 12,
+      "storage": "congelo",
+      "prepNote": "Décongeler la veille au frigo.",
+      "nutritionPerPortion": { "kcal": 480, "p": 36, "c": 61, "f": 10 },
+      "ingredients": [
+        { "name": "Filet de colin surgelé", "q": 160, "u": "g", "group": "Protéines & poisson" },
+        { "name": "Riz basmati", "q": 75, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Haricots verts", "q": 180, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Citron", "q": 0.5, "u": "", "group": "Féculents & légumes" },
+        { "name": "Aneth", "q": 1, "u": "c. à c.", "group": "Sans lactose & épicerie" }
+      ],
+      "steps": [
+        { "text": "Cuisez le riz basmati 11 min à couvert.", "ingredients": ["Riz basmati"] },
+        { "text": "Cuisez les haricots verts vapeur 6 min.", "ingredients": ["Haricots verts"] },
+        { "text": "Arrosez le filet de colin de jus de citron et d'aneth, puis poêlez 4 min par face.", "ingredients": ["Filet de colin surgelé", "Citron", "Aneth"] }
+      ],
+      "updatedAt": "2026-12-29T00:00:00.000Z"
+    },
+    "porc-soja": {
+      "id": "porc-soja",
+      "title": "Porc sauce soja + riz + épinards",
+      "portions": 2,
+      "prepMin": 5,
+      "cookMin": 12,
+      "storage": "frigo",
+      "prepNote": "Deux tranches cuites au second batch, sauce soja ajoutée au réchauffage.",
+      "nutritionPerPortion": { "kcal": 570, "p": 37, "c": 65, "f": 18 },
+      "ingredients": [
+        { "name": "Porc (tranches)", "q": 2, "u": "tranche", "group": "Protéines & poisson" },
+        { "name": "Sauce soja", "q": 2, "u": "c. à s.", "group": "Sans lactose & épicerie" },
+        { "name": "Riz basmati", "q": 150, "u": "g", "group": "Féculents & légumes" },
+        { "name": "Épinards", "q": 250, "u": "g", "group": "Féculents & légumes" }
+      ],
+      "steps": [
+        { "text": "Cuisez le riz basmati 11 min à feu doux à couvert.", "ingredients": ["Riz basmati"] },
+        { "text": "Saisissez le porc 3 min par face, déglacez avec la sauce soja 1 min.", "ingredients": ["Porc (tranches)", "Sauce soja"] },
+        { "text": "Ajoutez les épinards et laissez tomber 2 min.", "ingredients": ["Épinards"] }
+      ],
+      "updatedAt": "2026-12-29T00:00:00.000Z"
+    }
+  },
+  "deletedRecipes": [],
+  "meals": {
+    "0_0": { "id": "m-0-0", "recipeId": "pancakes", "portions": 1, "storage": "minute", "status": "todo", "datePrep": null },
+    "0_1": { "id": "m-0-1", "recipeId": "fruit-olea", "portions": 1, "storage": "placard", "status": "todo", "datePrep": null },
+    "0_2": { "id": "m-0-2", "recipeId": "boeuf-bolo", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+    "0_3": { "id": "m-0-3", "recipeId": "yaourt-soja", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+    "0_4": { "id": "m-0-4", "recipeId": "poulet-champi", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+
+    "1_0": { "id": "m-1-0", "recipeId": "pancakes", "portions": 1, "storage": "minute", "status": "todo", "datePrep": null },
+    "1_1": { "id": "m-1-1", "recipeId": "fruit-olea", "portions": 1, "storage": "placard", "status": "todo", "datePrep": null },
+    "1_2": { "id": "m-1-2", "recipeId": "poulet-champi", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+    "1_3": { "id": "m-1-3", "recipeId": "yaourt-soja", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+    "1_4": { "id": "m-1-4", "recipeId": "boeuf-bolo", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+
+    "2_0": { "id": "m-2-0", "recipeId": "pancakes", "portions": 1, "storage": "minute", "status": "todo", "datePrep": null },
+    "2_1": { "id": "m-2-1", "recipeId": "fruit-olea", "portions": 1, "storage": "placard", "status": "todo", "datePrep": null },
+    "2_2": { "id": "m-2-2", "recipeId": "boeuf-bolo", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+    "2_3": { "id": "m-2-3", "recipeId": "yaourt-soja", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+    "2_4": { "id": "m-2-4", "recipeId": "poulet-champi", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+
+    "3_0": { "id": "m-3-0", "recipeId": "pancakes", "portions": 1, "storage": "minute", "status": "todo", "datePrep": null },
+    "3_1": { "id": "m-3-1", "recipeId": "fruit-olea", "portions": 1, "storage": "placard", "status": "todo", "datePrep": null },
+    "3_2": { "id": "m-3-2", "recipeId": "poulet-champi", "portions": 1, "storage": "congelo", "status": "todo", "datePrep": null, "prepNote": "Boîte congelée dimanche : sortir mercredi soir au frigo." },
+    "3_3": { "id": "m-3-3", "recipeId": "yaourt-soja", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+    "3_4": { "id": "m-3-4", "recipeId": "thon-olives", "portions": 1, "storage": "minute", "status": "todo", "datePrep": null },
+
+    "4_0": { "id": "m-4-0", "recipeId": "pancakes", "portions": 1, "storage": "minute", "status": "todo", "datePrep": null },
+    "4_1": { "id": "m-4-1", "recipeId": "fruit-olea", "portions": 1, "storage": "placard", "status": "todo", "datePrep": null },
+    "4_2": { "id": "m-4-2", "recipeId": "porc-moutarde", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+    "4_3": { "id": "m-4-3", "recipeId": "yaourt-soja", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+    "4_4": { "id": "m-4-4", "recipeId": "saumon-patate", "portions": 1, "storage": "minute", "status": "todo", "datePrep": null },
+
+    "5_0": { "id": "m-5-0", "recipeId": "pancakes", "portions": 1, "storage": "minute", "status": "todo", "datePrep": null },
+    "5_1": { "id": "m-5-1", "recipeId": "fruit-olea", "portions": 1, "storage": "placard", "status": "todo", "datePrep": null },
+    "5_2": { "id": "m-5-2", "recipeId": "porc-moutarde", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+    "5_3": { "id": "m-5-3", "recipeId": "yaourt-soja", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+    "5_4": { "id": "m-5-4", "recipeId": "thon-olives", "portions": 1, "storage": "minute", "status": "todo", "datePrep": null },
+
+    "6_0": { "id": "m-6-0", "recipeId": "pancakes", "portions": 1, "storage": "minute", "status": "todo", "datePrep": null },
+    "6_1": { "id": "m-6-1", "recipeId": "fruit-olea", "portions": 1, "storage": "placard", "status": "todo", "datePrep": null },
+    "6_2": { "id": "m-6-2", "recipeId": "colin-riz", "portions": 1, "storage": "congelo", "status": "todo", "datePrep": null },
+    "6_3": { "id": "m-6-3", "recipeId": "yaourt-soja", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null },
+    "6_4": { "id": "m-6-4", "recipeId": "porc-soja", "portions": 1, "storage": "frigo", "status": "todo", "datePrep": null }
+  },
+  "prepSessions": [
+    {
+      "id": "batch-dimanche",
+      "title": "Dimanche — Batch principal (35 min)",
+      "steps": [
+        { "text": "Lancez les pâtes complètes (9 min) et le riz basmati (11 min) en parallèle.", "done": false },
+        { "text": "Saisissez le bœuf haché avec l'oignon puis laissez mijoter la bolognaise 10 min.", "done": false },
+        { "text": "Dorez les dés de poulet 6 min, faites revenir les champignons 6 min puis mijotez avec la crème de soja 8 min.", "done": false },
+        { "text": "Cuisez les brocolis et les haricots verts à la vapeur 6 min.", "done": false },
+        { "text": "Répartissez en 7 boîtes : 6 au frigo (lun–mer) et 1 poulet au congélateur pour jeudi midi.", "done": false }
+      ],
+      "linkedKeys": ["0_2", "0_4", "1_2", "1_4", "2_2", "2_4", "3_2"]
+    },
+    {
+      "id": "batch-jeudi",
+      "title": "Jeudi / Vendredi — Second batch (20 min)",
+      "steps": [
+        { "text": "Coupez les patates douces en dés et cuisez-les 15 min à 200 °C (four ou air fryer).", "done": false },
+        { "text": "Cuisez les 6 tranches de porc à la poêle 3 min par face (4 à la moutarde, 2 sauce soja).", "done": false },
+        { "text": "Faites tomber les épinards à la poêle 2 min avec une pincée de sel.", "done": false },
+        { "text": "Mettez en boîtes au frigo pour vendredi midi, samedi midi et dimanche soir.", "done": false }
+      ],
+      "linkedKeys": ["4_2", "5_2", "6_4"]
+    }
+  ],
+  "shopping": [
+    { "id": "s-1", "group": "Protéines & poisson", "name": "Bœuf haché", "qty": "480 g", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-2", "group": "Protéines & poisson", "name": "Poulet (dés)", "qty": "600 g", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-3", "group": "Protéines & poisson", "name": "Porc (tranches)", "qty": "6 tranches", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-4", "group": "Protéines & poisson", "name": "Thon aux olives", "qty": "2 boîtes", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-5", "group": "Protéines & poisson", "name": "Pavé de saumon", "qty": "160 g", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-6", "group": "Protéines & poisson", "name": "Filet de colin surgelé", "qty": "160 g", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-7", "group": "Pancakes", "name": "Flocons d'avoine", "qty": "1 kg", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-8", "group": "Pancakes", "name": "Whey vanille", "qty": "210 g", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-9", "group": "Pancakes", "name": "Œufs", "qty": "14", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-10", "group": "Pancakes", "name": "Boisson d'avoine", "qty": "1 L", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-11", "group": "Féculents & légumes", "name": "Concombre", "qty": "1", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-12", "group": "Féculents & légumes", "name": "Riz basmati", "qty": "", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-13", "group": "Féculents & légumes", "name": "Pâtes complètes", "qty": "", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-14", "group": "Féculents & légumes", "name": "Patates douces", "qty": "", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-15", "group": "Sans lactose & épicerie", "name": "Crème de soja", "qty": "300 ml", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
+    { "id": "s-16", "group": "Collations", "name": "Yaourts au soja", "qty": "x7", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" }
+  ],
+  "deletedShopping": []
+}
