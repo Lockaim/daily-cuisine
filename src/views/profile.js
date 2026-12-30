@@ -5,6 +5,57 @@ function fmt(x, d = 0) {
   return Number(x).toFixed(d);
 }
 
+function renderHistorySparkline(history) {
+  const chron = [...history].sort((a, b) => a.weekId.localeCompare(b.weekId));
+  if (chron.length < 2) return '';
+
+  const w = 640;
+  const h = 148;
+  const padX = 28;
+  const padY = 20;
+  const innerW = w - padX * 2;
+  const innerH = h - padY * 2;
+
+  const kcals = chron.flatMap((x) => [x.avgKcal, x.targetKcal].filter((v) => v > 0));
+  const minK = Math.min(...kcals, 1200) - 100;
+  const maxK = Math.max(...kcals, 2500) + 100;
+  const rangeK = Math.max(1, maxK - minK);
+
+  const xPos = (i) => padX + (i / Math.max(1, chron.length - 1)) * innerW;
+  const yK = (val) => padY + innerH - ((val - minK) / rangeK) * innerH;
+
+  const kcalPoints = chron.map((entry, i) => `${xPos(i).toFixed(1)},${yK(entry.avgKcal).toFixed(1)}`).join(' ');
+  const targetPoints = chron.map((entry, i) => `${xPos(i).toFixed(1)},${yK(entry.targetKcal || entry.avgKcal).toFixed(1)}`).join(' ');
+
+  const weightEntries = chron.map((e, i) => ({ i, w: e.avgWeightKg })).filter((e) => e.w !== null);
+  let weightLine = '';
+  if (weightEntries.length >= 2) {
+    const ws = weightEntries.map((e) => e.w);
+    const minW = Math.min(...ws) - 0.5;
+    const maxW = Math.max(...ws) + 0.5;
+    const rangeW = Math.max(0.5, maxW - minW);
+    const yW = (val) => padY + innerH - ((val - minW) / rangeW) * innerH;
+    const pts = weightEntries.map((e) => `${xPos(e.i).toFixed(1)},${yW(e.w).toFixed(1)}`).join(' ');
+    weightLine = `<polyline fill="none" stroke="var(--macro-f)" stroke-width="2.4" stroke-dasharray="5 3" points="${pts}"/>
+      ${weightEntries.map((e) => `<circle cx="${xPos(e.i).toFixed(1)}" cy="${yW(e.w).toFixed(1)}" r="3.5" fill="var(--macro-f)"/>`).join('')}`;
+  }
+
+  return `<div class="spark-wrap">
+    <svg viewBox="0 0 ${w} ${h}" class="spark-svg" role="img" aria-label="Tendance calories et poids par semaine">
+      <polyline fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="4 4" points="${targetPoints}"/>
+      <polyline fill="none" stroke="var(--ac)" stroke-width="2.8" points="${kcalPoints}"/>
+      ${chron.map((entry, i) => `<circle cx="${xPos(i).toFixed(1)}" cy="${yK(entry.avgKcal).toFixed(1)}" r="4" fill="var(--ac)"/>`).join('')}
+      ${weightLine}
+      ${chron.map((entry, i) => `<text x="${xPos(i).toFixed(1)}" y="${h - 4}" text-anchor="middle" fill="var(--mut)" font-size="11">${esc(entry.weekId.slice(5))}</text>`).join('')}
+    </svg>
+    <div class="macro-line">
+      <span><i class="dot-c p"></i>Moy. kcal</span>
+      <span><i class="dot-c" style="background:var(--mut)"></i>Cible kcal</span>
+      ${weightLine ? '<span><i class="dot-c f"></i>Poids moy. (kg)</span>' : ''}
+    </div>
+  </div>`;
+}
+
 export function renderProfileResults(profile) {
   const n = computeNeeds(profile);
   if (!n) {
@@ -66,6 +117,35 @@ export function renderProfileView(state) {
   const p = state.profile || {};
   const excl = state.diet?.excl || [];
   const white = state.diet?.white || [];
+  const history = Array.isArray(state.weekHistory) ? state.weekHistory : [];
+
+  const historySection = `<section class="card stack">
+    <div class="card-title-row">
+      <div>
+        <h2>Historique & Tendances</h2>
+        <p class="muted" style="font-size:0.86rem">Archivez vos bilans hebdomadaires pour suivre l’adhérence, les calories et le poids moyen.</p>
+      </div>
+      <button type="button" class="pri" data-act="archive-week">Archiver cette semaine</button>
+    </div>
+    ${renderHistorySparkline(history)}
+    ${history.length ? `<div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>Semaine</th><th>Moy. kcal</th><th>Prot.</th><th>Adhérence</th><th>Poids moy.</th><th>Sommeil</th></tr>
+        </thead>
+        <tbody>
+          ${history.map((w) => `<tr>
+            <td>${esc(w.weekId)}</td>
+            <td>${w.avgKcal} / ${w.targetKcal || '—'}</td>
+            <td>${w.avgP} g</td>
+            <td>${w.adherencePct} %</td>
+            <td>${w.avgWeightKg !== null ? `${w.avgWeightKg} kg` : '—'}</td>
+            <td>${w.avgSleepHours !== null ? `${w.avgSleepHours} h` : '—'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>` : `<p class="muted" style="font-size:0.86rem">Aucune semaine archivée pour le moment. Cliquez sur « Archiver cette semaine » ou lancez « Nouvelle semaine » dans les paramètres.</p>`}
+  </section>`;
 
   return `<div class="view-head">
       <div>
@@ -121,6 +201,8 @@ export function renderProfileView(state) {
       </section>
 
       <div id="profile-results" class="stack">${renderProfileResults(p)}</div>
+
+      ${historySection}
 
       <section class="card stack">
         <div class="card-title-row">

@@ -46,6 +46,7 @@ export function renderRecipeCards(state, filters = {}, armedDeleteId = null) {
             </div>
             <div class="row">
               <button type="button" class="pri" data-act="cook-recipe" data-id="${esc(r.id)}" style="flex:1">Cuisiner</button>
+              ${hits.length ? `<button type="button" class="warn-btn" data-act="adapt-recipe" data-id="${esc(r.id)}">Adapter</button>` : ''}
               <button type="button" class="soft" data-act="edit-recipe" data-id="${esc(r.id)}">Éditer</button>
               <button type="button" class="${isArmed ? 'danger' : 'soft'}" data-act="del-recipe" data-id="${esc(r.id)}">${isArmed ? 'Confirmer ?' : 'Supprimer'}</button>
             </div>
@@ -60,7 +61,7 @@ export function renderRecipeCards(state, filters = {}, armedDeleteId = null) {
     : `<div class="card"><p class="muted">Aucune recette ne correspond à votre filtre.</p></div>`;
 }
 
-export function renderRecipesView(state, filters = {}, armedDeleteId = null) {
+export function renderRecipesView(state, filters = {}, armedDeleteId = null, armedBatchDeleteIdx = null) {
   const storageFilter = filters.storage || 'all';
   const allRecipes = Object.values(state.recipes || {});
 
@@ -84,13 +85,18 @@ export function renderRecipesView(state, filters = {}, armedDeleteId = null) {
       const linkedCount = (session.linkedKeys || []).length;
       const doneCount = (session.steps || []).filter((s) => s.done).length;
       const totalSteps = (session.steps || []).length;
+      const isArmed = armedBatchDeleteIdx === sIdx;
       return `<article class="card stack">
         <div class="card-title-row">
           <div>
             <h3>${esc(session.title)}</h3>
             <p class="muted" style="font-size:0.84rem">${doneCount}/${totalSteps} étapes cochées${linkedCount ? ` · ${linkedCount} repas liés` : ''}</p>
           </div>
-          <button type="button" class="pri" data-act="cook-batch" data-idx="${sIdx}">Lancer en live</button>
+          <div class="row" style="gap:6px">
+            <button type="button" class="pri" data-act="cook-batch" data-idx="${sIdx}">Lancer en live</button>
+            <button type="button" class="soft" data-act="edit-batch" data-idx="${sIdx}">Éditer</button>
+            <button type="button" class="${isArmed ? 'danger' : 'soft'}" data-act="del-batch" data-idx="${sIdx}">${isArmed ? 'Confirmer ?' : 'Supprimer'}</button>
+          </div>
         </div>
         <div>
           ${(session.steps || [])
@@ -127,7 +133,10 @@ export function renderRecipesView(state, filters = {}, armedDeleteId = null) {
     <div class="grid-cards" id="recipes-grid">${cardsHtml}</div>
 
     <section class="section-block">
-      <h2>Sessions de batch-prep</h2>
+      <div class="card-title-row" style="margin-bottom:10px">
+        <h2>Sessions de batch-prep</h2>
+        <button type="button" class="soft" data-act="new-batch">+ Nouveau batch</button>
+      </div>
       <div class="grid-cards">${batchHtml || '<div class="card"><p class="muted">Aucune session de batch-prep configurée.</p></div>'}</div>
     </section>`;
 }

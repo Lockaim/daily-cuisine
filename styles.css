@@ -1251,7 +1251,8 @@ body.cooking #tray {
 /* ---------- TV Kiosk Mode (16:9, no scroll) ---------- */
 
 body.tv #hd,
-body.tv #nav {
+body.tv #nav,
+body.tv #tray {
   display: none;
 }
 
@@ -1500,5 +1501,341 @@ body.tv #main {
     transition: none !important;
     animation: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   V2 Enhancements (Lots A, B, C)
+   ========================================================================== */
+
+button.warn-btn {
+  background: var(--wr-soft);
+  color: var(--wr);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+button.warn-btn:hover:not(:disabled) {
+  background: var(--wr);
+  color: #14181a;
+}
+
+.alert-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.macro-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+}
+
+.macro-ok {
+  color: var(--ac);
+  font-weight: 600;
+}
+
+.macro-warn {
+  color: var(--wr);
+  font-weight: 600;
+}
+
+/* Water & daily log */
+.water-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.water-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.water-btns button {
+  min-height: 38px;
+  padding: 6px 11px;
+  font-size: 0.82rem;
+}
+
+.extras-list {
+  border-top: 1px solid var(--bd);
+  padding-top: 4px;
+}
+
+.extra-form {
+  display: grid;
+  grid-template-columns: 2fr repeat(4, minmax(64px, 0.8fr)) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.extra-form input {
+  min-height: 40px;
+  padding: 6px 9px;
+  font-size: 0.88rem;
+}
+
+.extra-form button {
+  min-height: 40px;
+  padding: 6px 12px;
+}
+
+/* History sparkline */
+.spark-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.spark-svg {
+  width: 100%;
+  height: auto;
+  max-height: 180px;
+  background: var(--bg-soft);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+}
+
+/* Batch links */
+.batch-links-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-sm);
+}
+
+.batch-link-day {
+  display: contents;
+}
+
+.batch-link-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--bg-soft);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.batch-link-chk input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+/* Pantry & Shopping Mode */
+.pantry-drawer summary {
+  cursor: pointer;
+  font-weight: 650;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.pantry-chip {
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.chip-x {
+  min-height: 0;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 0.9rem;
+}
+
+.order-btn {
+  width: 30px;
+  min-height: 30px;
+  font-size: 0.82rem;
+  padding: 0;
+}
+
+body.shop-mode #hd,
+body.shop-mode #nav {
+  display: none;
+}
+
+body.shop-mode #main {
+  max-width: 780px;
+  padding: max(16px, env(safe-area-inset-top)) 14px max(32px, env(safe-area-inset-bottom));
+}
+
+.shop-mode-grid {
+  grid-template-columns: 1fr;
+}
+
+.shop-big-row {
+  padding: 12px 0;
+  min-height: 54px;
+  font-size: 1.08rem;
+}
+
+.shop-big-row input[type="checkbox"] {
+  width: 28px;
+  height: 28px;
+}
+
+/* Timer pill (+1m) */
+.timer-pill {
+  pointer-events: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.timer-pill button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
+  min-height: 44px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-pill .timer-stop {
+  padding: 8px 12px 8px 16px;
+  font-size: 0.92rem;
+}
+
+.timer-pill .timer-ext {
+  padding: 8px 14px 8px 10px;
+  font-size: 0.85rem;
+  border-left: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.timer-pill.done {
+  background: var(--err);
+  color: #fff;
+  animation: timerPulse 1s steps(2, start) infinite;
+}
+
+/* Cook Mode voice & next step preview */
+.cook-voice {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cook-next-preview {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-soft);
+  color: var(--mut);
+  font-size: 0.92rem;
+}
+
+.cook-next-preview small {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ac);
+  margin-bottom: 4px;
+  font-weight: 650;
+}
+
+/* TV freezer banner & active timers */
+.tv-freezer-banner {
+  background: #1a2429;
+  color: #cde0d8;
+  border-radius: 12px;
+  padding: 1vh 1.4vw;
+  font-size: clamp(0.92rem, 2.3vh, 1.55rem);
+  max-width: 82vw;
+}
+
+.tv-freezer-banner.urgent {
+  background: #3a2614;
+  color: #ffd7aa;
+}
+
+.tv-timers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1vw;
+}
+
+.tv-timers:empty {
+  display: none;
+}
+
+.tv-timer-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 1vw;
+  background: #132d22;
+  color: #f1f5f3;
+  border-radius: 12px;
+  padding: 0.8vh 1.2vw;
+}
+
+.tv-timer-card.done {
+  background: #7c241d;
+  animation: timerPulse 1s steps(2, start) infinite;
+}
+
+.tv-timer-time {
+  font-size: clamp(1.3rem, 3.8vh, 2.8rem);
+  font-weight: 700;
+  color: #66c99b;
+}
+
+.tv-timer-card.done .tv-timer-time {
+  color: #fff;
+}
+
+.tv-timer-label {
+  font-size: clamp(0.85rem, 2.2vh, 1.4rem);
+  opacity: 0.85;
+}
+
+.tv-timer-card button {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: clamp(0.78rem, 1.8vh, 1.1rem);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: transparent;
+  color: #fff;
+}
+
+@media (max-width: 767px) {
+  .extra-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .extra-form input:first-child,
+  .extra-form button {
+    grid-column: 1 / -1;
   }
 }

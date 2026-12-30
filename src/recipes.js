@@ -11,7 +11,16 @@ const FIXED_UNITS = ['g', 'kg', 'ml', 'cl', 'l', 'c. à c.', 'c. à s.', 'c. à 
  * "porc (2 tranches)"  -> { name: "porc", q: 2, u: "tranche" }
  */
 export function parseIngredientLine(line) {
-  const raw = String(line ?? '').trim();
+  const full = String(line ?? '').trim();
+  if (!full) return null;
+
+  let group = '';
+  let raw = full;
+  if (full.includes('|')) {
+    const [left, ...rest] = full.split('|');
+    raw = left.trim();
+    group = rest.join('|').trim();
+  }
   if (!raw) return null;
 
   const parseNum = (v) => {
@@ -47,7 +56,8 @@ export function parseIngredientLine(line) {
   return {
     name: name.trim(),
     q,
-    u
+    u,
+    ...(group ? { group } : {})
   };
 }
 
@@ -55,7 +65,7 @@ export function normalizeIngredient(item) {
   if (typeof item === 'string') {
     const parsed = parseIngredientLine(item);
     if (!parsed || !parsed.name) return null;
-    return { name: parsed.name, q: parsed.q, u: parsed.u || '', group: '' };
+    return { name: parsed.name, q: parsed.q, u: parsed.u || '', group: parsed.group || '' };
   }
   if (!item || typeof item !== 'object') return null;
   const name = String(item.name ?? item.nom ?? '').trim();
@@ -78,6 +88,59 @@ export function formatIngredientLine(ing) {
   if (ing.q === null || ing.q === undefined) return ing.name;
   const qStr = formatNumberFr(ing.q);
   return `${qStr}${ing.u ? ' ' + ing.u : ''} ${ing.name}`.trim();
+}
+
+export function formatIngredientLineWithGroup(ing) {
+  const base = formatIngredientLine(ing);
+  if (!base) return '';
+  return ing && ing.group ? `${base} | ${ing.group}` : base;
+}
+
+const MATCH_STOPWORDS = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'ou', 'au', 'aux', 'et', 'en', 'd', 'l', 'un', 'une', 'sans', 'nature', 'mure', 'mûre', 'rapees', 'râpées', 'surgele', 'surgelé', 'surgelees', 'des']);
+
+/**
+ * Conserve les ingrédients déjà liés à une étape (si toujours présents) et
+ * auto-détecte ceux mentionnés dans le texte de l'étape.
+ */
+export function matchStepIngredients(stepText, ingredients, existingStepIngredients = []) {
+  const validByNorm = new Map();
+  for (const ing of ingredients || []) {
+    if (ing?.name) validByNorm.set(norm(ing.name).trim(), ing.name);
+  }
+  const chosen = [];
+  const chosenNorm = new Set();
+
+  for (const ref of existingStepIngredients || []) {
+    const key = norm(ref).trim();
+    const canonical = validByNorm.get(key);
+    if (canonical && !chosenNorm.has(key)) {
+      chosen.push(canonical);
+      chosenNorm.add(key);
+    }
+  }
+
+  const hay = norm(stepText || '').replace(/[^a-z0-9œ]+/g, ' ');
+  for (const [key, canonical] of validByNorm.entries()) {
+    if (chosenNorm.has(key)) continue;
+    const cleanName = key.replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9œ]+/g, ' ').trim();
+    if (!cleanName) continue;
+    if (hay.includes(cleanName)) {
+      chosen.push(canonical);
+      chosenNorm.add(key);
+      continue;
+    }
+    const tokens = cleanName.split(' ').filter((w) => w.length >= 4 && !MATCH_STOPWORDS.has(w));
+    const head = tokens[0];
+    if (head) {
+      const stem = head.endsWith('s') ? head.slice(0, -1) : head;
+      if (stem.length >= 4 && new RegExp(`(^| )${stem}s?( |$)`).test(hay)) {
+        chosen.push(canonical);
+        chosenNorm.add(key);
+      }
+    }
+  }
+
+  return chosen;
 }
 
 export function formatNumberFr(v) {

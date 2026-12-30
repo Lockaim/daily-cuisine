@@ -1,21 +1,25 @@
 import {
   DAYS,
   GIST_FILE,
+  SHOP_GROUPS,
   STATUS_LABELS,
   STATUS_ORDER,
   STORAGE_LABELS,
   VALID_STORAGES
 } from './constants.js';
 import { findExcludedHits } from './diet.js';
+import { checkMacroCoherence } from './nutrition.js';
 import { buildRecipePrompt, buildWeekPrompt } from './prompts.js';
 import {
   formatIngredientLine,
+  formatIngredientLineWithGroup,
+  matchStepIngredients,
   normalizeIngredient,
   resolveMeal,
   sanitizeNutrition,
   validateRecipe
 } from './recipes.js';
-import { esc, slugify, uid } from './utils.js';
+import { esc, norm, slugify, uid } from './utils.js';
 
 export function openMealPanel(state, key) {
   const panel = document.getElementById('panel');
@@ -210,14 +214,14 @@ export function openRecipeDialog(state, recipeId = null) {
     storage: 'frigo',
     prepNote: '',
     nutritionPerPortion: null,
-    ingredients: [{ name: '', q: null, u: '', group: '' }],
-    steps: [{ text: '', ingredients: [] }]
+    ingredients: [],
+    steps: []
   };
 
   const nut = r.nutritionPerPortion || {};
   const ingText = (r.ingredients || [])
     .filter((i) => i.name)
-    .map(formatIngredientLine)
+    .map(formatIngredientLineWithGroup)
     .join('\n');
   const stepText = (r.steps || [])
     .map((s) => s.text)
@@ -247,10 +251,10 @@ export function openRecipeDialog(state, recipeId = null) {
       <label class="field">Note de préparation / conservation
         <input type="text" id="rf-note" value="${esc(r.prepNote || '')}" placeholder="Ex. Se conserve 3 jours au frigo">
       </label>
-      <label class="field">Ingrédients (un par ligne, ex. « 150 g poulet (dés) »)
-        <textarea id="rf-ings" rows="5">${esc(ingText)}</textarea>
+      <label class="field">Ingrédients (un par ligne — rayon optionnel après « | »)
+        <textarea id="rf-ings" rows="5" placeholder="600 g Poulet (dés) | Protéines & poisson">${esc(ingText)}</textarea>
       </label>
-      <label class="field">Étapes (une par ligne — toute durée type « 10 min » crée un minuteur)
+      <label class="field">Étapes (une par ligne — badges ingrédients & minuteurs conservés/auto-détectés)
         <textarea id="rf-steps" rows="5">${esc(stepText)}</textarea>
       </label>
       <div class="four-col">
@@ -259,6 +263,10 @@ export function openRecipeDialog(state, recipeId = null) {
         <label class="field">Gluc. (g)<input type="number" id="rf-c" min="0" step="0.1" value="${esc(nut.c ?? '')}"></label>
         <label class="field">Lip. (g)<input type="number" id="rf-f" min="0" step="0.1" value="${esc(nut.f ?? '')}"></label>
       </div>
+      <div class="macro-check-row">
+        <span id="rf-macro-check" class="muted"></span>
+        <button type="button" class="soft" data-act="calc-recipe-kcal" style="min-height:34px;font-size:0.8rem">Calculer kcal</button>
+      </div>
       <div class="row">
         <button type="button" class="pri" data-act="save-recipe" style="flex:1">Enregistrer la recette</button>
         <button type="button" class="soft" data-act="close-dlg">Annuler</button>
@@ -266,37 +274,92 @@ export function openRecipeDialog(state, recipeId = null) {
     </div>`;
 
   updateRecipeDialogAlert(state);
+  updateRecipeMacroCheck();
   dlg.showModal();
+}
+
+export function updateRecipeMacroCheck() {
+  const el = document.getElementById('rf-macro-check');
+  if (!el) return;
+  const kcal = Number(document.getElementById('rf-kcal')?.value) || 0;
+  const p = Number(document.getElementById('rf-p')?.value) || 0;
+  const c = Number(document.getElementById('rf-c')?.value) || 0;
+  const f = Number(document.getElementById('rf-f')?.value) || 0;
+  if (!(kcal > 0 || p > 0 || c > 0 || f > 0)) {
+    el.textContent = 'Macros optionnelles (contrôle 4P + 4G + 9L ±3 %).';
+    el.className = 'muted';
+    return;
+  }
+  const computed = Math.round(4 * p + 4 * c + 9 * f);
+  const coh = checkMacroCoherence({ kcal, p, c, f }, 0.03);
+  if (!coh) {
+    el.textContent = `Calcul 4P+4G+9L = ${computed} kcal`;
+    el.className = 'muted num';
+    return;
+  }
+  const pct = (coh.diffPct * 100).toFixed(1);
+  if (coh.coherent) {
+    el.textContent = `✓ Cohérent : 4P+4G+9L = ${coh.computed} kcal (écart ${pct} %)`;
+    el.className = 'macro-ok num';
+  } else {
+    el.textContent = `⚠ Écart ${pct} % : 4P+4G+9L = ${coh.computed} kcal vs ${coh.declared} kcal`;
+    el.className = 'macro-warn num';
+  }
 }
 
 export function updateRecipeDialogAlert(state) {
   const el = document.getElementById('rf-alert');
   if (!el) return;
   const title = document.getElementById('rf-title')?.value || '';
-  const ings = document.getElementById('rf-ings')?.value || '';
+  const ings = (document.getElementById('rf-ings')?.value || '')
+    .split('\n')
+    .map((line) => line.split('|')[0])
+    .join('\n');
   const hits = findExcludedHits(`${title}\n${ings}`, state.diet);
   el.innerHTML = hits.length
-    ? `<div class="alert err" style="margin-bottom:10px">⚠ Ingrédient exclu détecté : ${esc(hits.join(', '))}</div>`
+    ? `<div class="alert err alert-action" style="margin-bottom:10px">
+        <span>⚠ Ingrédient exclu détecté : ${esc(hits.join(', '))}</span>
+        <button type="button" class="warn-btn" data-act="adapt-recipe-form" style="min-height:34px;font-size:0.8rem">Adapter à mon régime</button>
+      </div>`
     : '';
 }
 
-export function readRecipeDialogForm() {
+export function readRecipeDialogForm(state = null) {
   const rawId = document.getElementById('rf-id')?.value.trim();
+  const prev = rawId && state?.recipes?.[rawId] ? state.recipes[rawId] : null;
   const title = document.getElementById('rf-title')?.value.trim();
   const portions = Number(document.getElementById('rf-portions')?.value) || 1;
   const prepMin = Number(document.getElementById('rf-prep')?.value) || 0;
   const cookMin = Number(document.getElementById('rf-cook')?.value) || 0;
   const storage = document.getElementById('rf-storage')?.value || 'minute';
   const prepNote = document.getElementById('rf-note')?.value.trim() || '';
+
+  const prevGroupByName = new Map(
+    (prev?.ingredients || []).map((i) => [norm(i.name).trim(), i.group || ''])
+  );
+
   const ingredients = (document.getElementById('rf-ings')?.value || '')
     .split('\n')
     .map(normalizeIngredient)
-    .filter(Boolean);
-  const steps = (document.getElementById('rf-steps')?.value || '')
+    .filter(Boolean)
+    .map((ing) => ({
+      ...ing,
+      group: ing.group || prevGroupByName.get(norm(ing.name).trim()) || ''
+    }));
+
+  const stepLines = (document.getElementById('rf-steps')?.value || '')
     .split('\n')
     .map((line) => line.trim())
-    .filter(Boolean)
-    .map((text) => ({ text, ingredients: [] }));
+    .filter(Boolean);
+
+  const steps = stepLines.map((text, idx) => {
+    const prevStep = prev?.steps?.[idx]?.ingredients || [];
+    return {
+      text,
+      ingredients: matchStepIngredients(text, ingredients, prevStep)
+    };
+  });
+
   const nutritionPerPortion = sanitizeNutrition({
     kcal: Number(document.getElementById('rf-kcal')?.value),
     p: Number(document.getElementById('rf-p')?.value),
@@ -317,6 +380,122 @@ export function readRecipeDialogForm() {
     nutritionPerPortion,
     updatedAt: new Date().toISOString()
   });
+}
+
+export function openBatchDialog(state, batchIndex = null) {
+  const dlg = document.getElementById('dlg');
+  if (!dlg) return;
+  const isEdit = batchIndex !== null && state.prepSessions?.[batchIndex];
+  const session = isEdit
+    ? state.prepSessions[batchIndex]
+    : { id: '', title: '', steps: [], linkedKeys: [] };
+  const linked = new Set(session.linkedKeys || []);
+  const stepsText = (session.steps || []).map((s) => s.text).join('\n');
+
+  const slotsHtml = DAYS.map((dayName, dIdx) => {
+    const checks = (state.slots || [])
+      .map((slot, sIdx) => {
+        const key = `${dIdx}_${sIdx}`;
+        const hasMeal = Boolean(state.meals?.[key]);
+        if (!hasMeal && !linked.has(key)) return '';
+        return `<label class="batch-link-chk">
+          <input type="checkbox" class="bf-link" value="${esc(key)}" ${linked.has(key) ? 'checked' : ''}>
+          <span>${esc(dayName.slice(0, 3))} ${esc(slot.time)}</span>
+        </label>`;
+      })
+      .filter(Boolean)
+      .join('');
+    return checks ? `<div class="batch-link-day">${checks}</div>` : '';
+  })
+    .filter(Boolean)
+    .join('');
+
+  dlg.innerHTML = `<div class="dlg-head">
+      <h2>${isEdit ? 'Modifier la session batch' : 'Nouvelle session de batch-prep'}</h2>
+      <button type="button" class="icon-btn soft" data-act="close-dlg" aria-label="Fermer">✕</button>
+    </div>
+    <div class="dlg-section">
+      <input type="hidden" id="bf-idx" value="${isEdit ? batchIndex : ''}">
+      <input type="hidden" id="bf-id" value="${esc(session.id || '')}">
+      <label class="field">Titre de la session
+        <input type="text" id="bf-title" value="${esc(session.title)}" placeholder="Ex. Dimanche — Batch principal (35 min)">
+      </label>
+      <label class="field">Étapes (une par ligne — toute durée type « 10 min » crée un minuteur)
+        <textarea id="bf-steps" rows="6" placeholder="Cuisez le riz 11 min à couvert.">${esc(stepsText)}</textarea>
+      </label>
+      <div>
+        <div class="muted" style="font-size:0.84rem;margin-bottom:6px">Repas liés (marqués « Préparé » à la fin du Batch Live)</div>
+        <div class="batch-links-grid">${slotsHtml || '<span class="muted">Aucun repas planifié.</span>'}</div>
+      </div>
+      <div class="row">
+        <button type="button" class="pri" data-act="save-batch" style="flex:1">Enregistrer le batch</button>
+        <button type="button" class="soft" data-act="close-dlg">Annuler</button>
+      </div>
+    </div>`;
+  dlg.showModal();
+}
+
+export function readBatchDialogForm(state) {
+  const rawIdx = document.getElementById('bf-idx')?.value;
+  const idx = rawIdx === '' || rawIdx === undefined ? null : Number(rawIdx);
+  const existing = idx !== null ? state.prepSessions?.[idx] : null;
+  const title = document.getElementById('bf-title')?.value.trim();
+  if (!title) throw new Error('Le titre du batch est requis.');
+  const stepLines = (document.getElementById('bf-steps')?.value || '')
+    .split('\n')
+    .map((x) => x.trim())
+    .filter(Boolean);
+  if (!stepLines.length) throw new Error('Ajoutez au moins une étape.');
+  const prevDone = new Map((existing?.steps || []).map((s) => [s.text, Boolean(s.done)]));
+  const linkedKeys = [...document.querySelectorAll('.bf-link:checked')].map((el) => el.value);
+
+  return {
+    idx,
+    session: {
+      id: document.getElementById('bf-id')?.value || `batch-${uid()}`,
+      title,
+      steps: stepLines.map((text) => ({ text, done: prevDone.get(text) || false })),
+      linkedKeys
+    }
+  };
+}
+
+export function openShopItemDialog(state, itemId) {
+  const dlg = document.getElementById('dlg');
+  const item = (state.shopping || []).find((i) => i.id === itemId);
+  if (!dlg || !item) return;
+  const groups = [...new Set([...(state.shopGroupOrder || SHOP_GROUPS), item.group || 'Depuis le planning'])];
+
+  dlg.innerHTML = `<div class="dlg-head">
+      <h2>Modifier l’article</h2>
+      <button type="button" class="icon-btn soft" data-act="close-dlg" aria-label="Fermer">✕</button>
+    </div>
+    <div class="dlg-section">
+      <input type="hidden" id="si-id" value="${esc(item.id)}">
+      <label class="field">Nom
+        <input type="text" id="si-name" value="${esc(item.name)}">
+      </label>
+      <label class="field">Quantité (saisie manuelle protégée)
+        <input type="text" id="si-qty" value="${esc(item.qty || '')}" placeholder="Ex. 1 kg">
+      </label>
+      <label class="field">Rayon
+        <select id="si-group">${groups.map((g) => `<option value="${esc(g)}" ${item.group === g ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
+      </label>
+      <div class="row">
+        <button type="button" class="pri" data-act="shop-save-edit" style="flex:1">Enregistrer</button>
+        <button type="button" class="soft" data-act="close-dlg">Annuler</button>
+      </div>
+    </div>`;
+  dlg.showModal();
+}
+
+export function readShopItemDialogForm() {
+  const id = document.getElementById('si-id')?.value || '';
+  const name = document.getElementById('si-name')?.value.trim() || '';
+  if (!name) throw new Error('Le nom est requis.');
+  const qty = document.getElementById('si-qty')?.value.trim() || '';
+  const group = document.getElementById('si-group')?.value || 'Depuis le planning';
+  return { id, name, qty, group };
 }
 
 export function openImportDialog(state) {
@@ -342,7 +521,6 @@ export function openImportDialog(state) {
       <div id="imp-msg" role="status" class="muted" style="font-size:0.86rem"></div>
     </div>`;
   dlg.showModal();
-  // Pré-remplissage possible via helpers exportés
   void buildRecipePrompt;
   void buildWeekPrompt;
   void state;
@@ -417,7 +595,7 @@ export function openSettingsDialog(state, cloudCfg) {
         </label>
       </div>
       <div class="row">
-        <button type="button" class="soft" data-act="new-week">Nouvelle semaine (statuts à zéro)</button>
+        <button type="button" class="soft" data-act="new-week">Nouvelle semaine (archive + zéro)</button>
         <button type="button" class="soft" data-act="copy-tv-link">Copier le lien TV</button>
         <button type="button" class="danger" data-act="reset-all">Réinitialiser</button>
       </div>

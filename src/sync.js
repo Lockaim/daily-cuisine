@@ -56,10 +56,36 @@ export function mergeStates(localRaw, remoteRaw) {
     }
   }
 
+  const dailyLogs = {};
+  const logDates = new Set([
+    ...Object.keys(local.dailyLogs || {}),
+    ...Object.keys(remote.dailyLogs || {})
+  ]);
+  for (const dateKey of logDates) {
+    const la = local.dailyLogs?.[dateKey];
+    const rb = remote.dailyLogs?.[dateKey];
+    if (la && rb) dailyLogs[dateKey] = clone(pickNewer(la, rb));
+    else dailyLogs[dateKey] = clone(la || rb);
+  }
+
+  const historyMap = new Map();
+  for (const entry of [...(local.weekHistory || []), ...(remote.weekHistory || [])]) {
+    if (!entry || !entry.weekId) continue;
+    const prev = historyMap.get(entry.weekId);
+    if (!prev || String(entry.archivedAt || '') > String(prev.archivedAt || '')) {
+      historyMap.set(entry.weekId, clone(entry));
+    }
+  }
+  const weekHistory = [...historyMap.values()]
+    .sort((a, b) => b.weekId.localeCompare(a.weekId))
+    .slice(0, 52);
+
   base.recipes = recipes;
   base.deletedRecipes = [...deletedRecipes];
   base.shopping = [...shopMap.values()];
   base.deletedShopping = [...deletedShopping];
+  base.dailyLogs = dailyLogs;
+  base.weekHistory = weekHistory;
   base.updatedAt = remoteIsNewer ? remote.updatedAt : local.updatedAt;
   return base;
 }

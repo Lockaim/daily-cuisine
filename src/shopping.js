@@ -87,17 +87,32 @@ export function computePlanningTotals(state, resolveMealFn) {
   return totals;
 }
 
+export function isInPantry(name, pantry) {
+  const target = stemName(name);
+  if (!target || !Array.isArray(pantry) || !pantry.length) return false;
+  return pantry.some((p) => {
+    const ps = stemName(p);
+    return Boolean(ps) && sameStem(target, ps);
+  });
+}
+
+export function sortShoppingItems(items) {
+  return [...(items || [])].sort((a, b) => Number(Boolean(a.done)) - Number(Boolean(b.done)));
+}
+
 /**
  * Synchronise la liste de courses depuis le planning sans jamais écraser
- * les quantités saisies à la main par l'utilisateur.
+ * les quantités saisies à la main ni re-suggérer les basiques du garde-manger.
  */
 export function syncShoppingFromPlanning(state, resolveMealFn, nowIso = new Date().toISOString()) {
   const totals = computePlanningTotals(state, resolveMealFn);
   const current = Array.isArray(state.shopping) ? [...state.shopping] : [];
   const deleted = Array.isArray(state.deletedShopping) ? [...state.deletedShopping] : [];
+  const pantry = Array.isArray(state.pantry) ? state.pantry : [];
   const kept = [];
   let added = 0;
   let updated = 0;
+  let skippedPantry = 0;
 
   for (const item of current) {
     if (item.auto && !totals.has(item.key)) {
@@ -135,6 +150,10 @@ export function syncShoppingFromPlanning(state, resolveMealFn, nowIso = new Date
       }
       continue;
     }
+    if (isInPantry(total.name, pantry)) {
+      skippedPantry++;
+      continue;
+    }
     const displayName = total.name.charAt(0).toUpperCase() + total.name.slice(1);
     kept.push({
       id: uid(),
@@ -150,19 +169,21 @@ export function syncShoppingFromPlanning(state, resolveMealFn, nowIso = new Date
     added++;
   }
 
-  return { shopping: kept, deletedShopping: [...new Set(deleted)], added, updated };
+  return { shopping: kept, deletedShopping: [...new Set(deleted)], added, updated, skippedPantry };
 }
 
-export function formatShoppingText(shopping) {
+export function formatShoppingText(shopping, groupOrder = []) {
   const list = Array.isArray(shopping) ? shopping : [];
-  const groups = [...new Set(list.map((i) => i.group || 'Autres'))];
+  const groups = [...new Set([...(groupOrder || []), ...list.map((i) => i.group || 'Autres')])];
   return groups
     .map((group) => {
-      const items = list.filter((i) => (i.group || 'Autres') === group);
+      const items = sortShoppingItems(list.filter((i) => (i.group || 'Autres') === group));
+      if (!items.length) return '';
       const lines = items.map(
         (i) => `${i.done ? '[x]' : '[ ]'} ${i.name}${i.qty ? ` (${i.qty})` : ''}`
       );
       return `${group}\n${lines.join('\n')}`;
     })
+    .filter(Boolean)
     .join('\n\n');
 }

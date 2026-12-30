@@ -2,6 +2,7 @@ export const SCHEMA_VERSION = 1;
 export const STORAGE_KEY = 'dc_state_v1';
 export const CLOUD_KEY = 'dc_cloud_v1';
 export const THEME_KEY = 'dc_theme_v1';
+export const TIMERS_KEY = 'dc_timers_v1';
 export const GIST_FILE = 'daily-cuisine.json';
 
 export const DAYS = [
@@ -110,3 +111,44 @@ export const DEFAULT_SLOTS = [
   { id: 'gouter', time: '16:30', label: 'Goûter' },
   { id: 'soir', time: '20:00', label: 'Repas soir' }
 ];
+
+export const DEFAULT_PANTRY = [
+  "huile d'olive",
+  'huile de colza',
+  'levure chimique',
+  'moutarde',
+  'sauce soja',
+  'aneth'
+];
+
+export const DEFAULT_SUBSTITUTIONS = {
+  beurre: "huile d'olive",
+  'crème fraîche': 'crème de soja',
+  'crème liquide': 'crème de soja',
+  mascarpone: 'crème de soja',
+  lait: "boisson d'avoine",
+  lactose: "boisson d'avoine",
+  'yaourt laitier': 'yaourt au soja',
+  fromage: 'levure maltée',
+  parmesan: 'levure maltée',
+  emmental: 'levure maltée',
+  mozzarella: 'levure maltée',
+  comté: 'levure maltée',
+  gruyère: 'levure maltée',
+  feta: 'levure maltée',
+  chèvre: 'levure maltée',
+  ricotta: 'levure maltée',
+  courgette: 'haricots verts',
+  courge: 'haricots verts',
+  potiron: 'haricots verts',
+  potimarron: 'haricots verts',
+  butternut: 'haricots verts',
+  citrouille: 'haricots verts',
+  pâtisson: 'haricots verts',
+  poivron: 'carottes',
+  paprika: 'curcuma',
+  piment: 'curcuma',
+  cayenne: 'curcuma',
+  piquillo: 'curcuma',
+  espelette: 'curcuma'
+};
