@@ -1,10 +1,12 @@
 import {
   DAYS,
   DEFAULT_EXCL,
+  DEFAULT_PANTRY,
   DEFAULT_PROFILE,
   DEFAULT_SLOTS,
   DEFAULT_WHITE,
   SCHEMA_VERSION,
+  SHOP_GROUPS,
   STORAGE_KEY,
   VALID_STORAGES
 } from './constants.js';
@@ -33,7 +35,11 @@ export function createEmptyState() {
     meals: {},
     prepSessions: [],
     shopping: [],
-    deletedShopping: []
+    deletedShopping: [],
+    dailyLogs: {},
+    weekHistory: [],
+    pantry: [...DEFAULT_PANTRY],
+    shopGroupOrder: [...SHOP_GROUPS]
   };
 }
 
@@ -94,6 +100,66 @@ export function normalizeState(raw) {
   base.deletedShopping = Array.isArray(raw.deletedShopping)
     ? [...new Set(raw.deletedShopping.map(String))]
     : [];
+
+  if (raw.dailyLogs && typeof raw.dailyLogs === 'object' && !Array.isArray(raw.dailyLogs)) {
+    for (const [dateKey, entry] of Object.entries(raw.dailyLogs)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !entry || typeof entry !== 'object') continue;
+      base.dailyLogs[dateKey] = {
+        date: dateKey,
+        weightKg: Number.isFinite(Number(entry.weightKg)) && entry.weightKg !== '' && entry.weightKg !== null ? Number(entry.weightKg) : null,
+        sleepHours: Number.isFinite(Number(entry.sleepHours)) && entry.sleepHours !== '' && entry.sleepHours !== null ? Number(entry.sleepHours) : null,
+        energy: Number.isFinite(Number(entry.energy)) && entry.energy !== '' && entry.energy !== null ? Number(entry.energy) : null,
+        waterMl: Math.max(0, Math.round(Number(entry.waterMl) || 0)),
+        extras: Array.isArray(entry.extras)
+          ? entry.extras
+              .filter((x) => x && typeof x === 'object' && String(x.label || '').trim())
+              .map((x) => ({
+                id: String(x.id || uid()),
+                label: String(x.label).trim(),
+                kcal: Math.max(0, Math.round(Number(x.kcal) || 0)),
+                p: Math.max(0, Math.round((Number(x.p) || 0) * 10) / 10),
+                c: Math.max(0, Math.round((Number(x.c) || 0) * 10) / 10),
+                f: Math.max(0, Math.round((Number(x.f) || 0) * 10) / 10)
+              }))
+          : [],
+        updatedAt: typeof entry.updatedAt === 'string' ? entry.updatedAt : base.updatedAt
+      };
+    }
+  }
+
+  if (Array.isArray(raw.weekHistory)) {
+    base.weekHistory = raw.weekHistory
+      .filter((w) => w && typeof w === 'object' && w.weekId)
+      .map((w) => ({
+        weekId: String(w.weekId),
+        archivedAt: typeof w.archivedAt === 'string' ? w.archivedAt : base.updatedAt,
+        avgKcal: Number(w.avgKcal) || 0,
+        avgP: Number(w.avgP) || 0,
+        avgC: Number(w.avgC) || 0,
+        avgF: Number(w.avgF) || 0,
+        targetKcal: Number(w.targetKcal) || 0,
+        mealsTotal: Number(w.mealsTotal) || 0,
+        mealsEaten: Number(w.mealsEaten) || 0,
+        mealsPrepped: Number(w.mealsPrepped) || 0,
+        adherencePct: Number(w.adherencePct) || 0,
+        avgWeightKg: w.avgWeightKg !== null && w.avgWeightKg !== undefined && w.avgWeightKg !== '' && Number.isFinite(Number(w.avgWeightKg)) ? Number(w.avgWeightKg) : null,
+        avgSleepHours: w.avgSleepHours !== null && w.avgSleepHours !== undefined && w.avgSleepHours !== '' && Number.isFinite(Number(w.avgSleepHours)) ? Number(w.avgSleepHours) : null
+      }))
+      .sort((a, b) => b.weekId.localeCompare(a.weekId))
+      .slice(0, 52);
+  }
+
+  if (Array.isArray(raw.pantry)) {
+    base.pantry = [...new Set(raw.pantry.map((x) => String(x || '').trim()).filter(Boolean))];
+  }
+
+  if (Array.isArray(raw.shopGroupOrder) && raw.shopGroupOrder.length) {
+    const clean = [...new Set(raw.shopGroupOrder.map((x) => String(x || '').trim()).filter(Boolean))];
+    for (const g of SHOP_GROUPS) {
+      if (!clean.includes(g)) clean.push(g);
+    }
+    base.shopGroupOrder = clean;
+  }
 
   return base;
 }

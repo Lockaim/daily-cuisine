@@ -115,14 +115,48 @@ export function checkMacroCoherence(nutrition, tolerance = 0.03) {
   };
 }
 
+export function dateForWeekDay(dayIndex, refDate = new Date()) {
+  const base = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+  const currentIdx = (base.getDay() + 6) % 7;
+  base.setDate(base.getDate() + (dayIndex - currentIdx));
+  const y = base.getFullYear();
+  const m = String(base.getMonth() + 1).padStart(2, '0');
+  const d = String(base.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function isoWeekId(date = new Date()) {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+export function getDailyLog(state, isoDate) {
+  const entry = state?.dailyLogs?.[isoDate];
+  return {
+    date: isoDate,
+    weightKg: entry?.weightKg ?? null,
+    sleepHours: entry?.sleepHours ?? null,
+    energy: entry?.energy ?? null,
+    waterMl: Math.max(0, Math.round(Number(entry?.waterMl) || 0)),
+    extras: Array.isArray(entry?.extras) ? entry.extras : []
+  };
+}
+
 /**
- * Agrège les macros planifiées (hors repas sautés) et mangées pour une journée.
+ * Agrège les macros planifiées (hors repas sautés) et mangées pour une journée,
+ * en incluant les éventuels extras hors-planning si isoDate est fourni.
  */
-export function computeDayNutrition(state, dayIndex, resolveMealFn) {
+export function computeDayNutrition(state, dayIndex, resolveMealFn, isoDate = null) {
   const planned = { kcal: 0, p: 0, c: 0, f: 0 };
   const eaten = { kcal: 0, p: 0, c: 0, f: 0 };
+  const extrasTotal = { kcal: 0, p: 0, c: 0, f: 0 };
   let mealCount = 0;
   let trackedCount = 0;
+  let extrasCount = 0;
 
   for (let s = 0; s < (state.slots || []).length; s++) {
     const meal = resolveMealFn(state, `${dayIndex}_${s}`);
@@ -149,11 +183,87 @@ export function computeDayNutrition(state, dayIndex, resolveMealFn) {
     }
   }
 
+  if (isoDate && state?.dailyLogs?.[isoDate]?.extras?.length) {
+    for (const ex of state.dailyLogs[isoDate].extras) {
+      const kcal = Number(ex.kcal) || 0;
+      const p = Number(ex.p) || 0;
+      const c = Number(ex.c) || 0;
+      const f = Number(ex.f) || 0;
+      extrasCount++;
+      extrasTotal.kcal += kcal;
+      extrasTotal.p += p;
+      extrasTotal.c += c;
+      extrasTotal.f += f;
+      planned.kcal += kcal;
+      planned.p += p;
+      planned.c += c;
+      planned.f += f;
+      eaten.kcal += kcal;
+      eaten.p += p;
+      eaten.c += c;
+      eaten.f += f;
+    }
+  }
+
   return {
     planned,
     eaten,
+    extrasTotal,
+    extrasCount,
     mealCount,
     trackedCount,
     untrackedCount: Math.max(0, mealCount - trackedCount)
+  };
+}
+
+/**
+ * Construit un instantané hebdomadaire léger pour weekHistory.
+ */
+export function buildWeekSnapshot(state, resolveMealFn, refDate = new Date()) {
+  const needs = computeNeeds(state?.profile);
+  const days = [];
+  const weights = [];
+  const sleeps = [];
+  let mealsTotal = 0;
+  let mealsEaten = 0;
+  let mealsPrepped = 0;
+
+  for (let d = 0; d < 7; d++) {
+    const iso = dateForWeekDay(d, refDate);
+    const stats = computeDayNutrition(state, d, resolveMealFn, iso);
+    if (stats.planned.kcal > 0) days.push(stats.planned);
+    const log = state?.dailyLogs?.[iso];
+    if (log && log.weightKg !== null && Number.isFinite(Number(log.weightKg))) {
+      weights.push(Number(log.weightKg));
+    }
+    if (log && log.sleepHours !== null && Number.isFinite(Number(log.sleepHours))) {
+      sleeps.push(Number(log.sleepHours));
+    }
+    for (let s = 0; s < (state.slots || []).length; s++) {
+      const meal = state.meals?.[`${d}_${s}`];
+      if (!meal) continue;
+      mealsTotal++;
+      if (meal.status === 'eaten') mealsEaten++;
+      if (meal.status === 'prepped') mealsPrepped++;
+    }
+  }
+
+  const avg = (key) => days.length ? Math.round(days.reduce((acc, x) => acc + x[key], 0) / days.length) : 0;
+  const mean = (arr) => arr.length ? Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 10) / 10 : null;
+
+  return {
+    weekId: isoWeekId(refDate),
+    archivedAt: new Date().toISOString(),
+    avgKcal: avg('kcal'),
+    avgP: avg('p'),
+    avgC: avg('c'),
+    avgF: avg('f'),
+    targetKcal: needs ? Math.round(needs.target) : 0,
+    mealsTotal,
+    mealsEaten,
+    mealsPrepped,
+    adherencePct: mealsTotal > 0 ? Math.round((mealsEaten / mealsTotal) * 100) : 0,
+    avgWeightKg: mean(weights),
+    avgSleepHours: mean(sleeps)
   };
 }

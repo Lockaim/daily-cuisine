@@ -1,6 +1,6 @@
 import { DAYS, STATUS_LABELS, STATUS_ORDER } from '../constants.js';
 import { getMealWarnings } from '../diet.js';
-import { computeDayNutrition, computeNeeds } from '../nutrition.js';
+import { computeDayNutrition, computeNeeds, dateForWeekDay, getDailyLog } from '../nutrition.js';
 import { formatIngredientLine, resolveMeal } from '../recipes.js';
 import { esc, timeToMinutes, todayIndex } from '../utils.js';
 
@@ -46,7 +46,9 @@ function renderGauge(label, current, target, unit, cls) {
 export function renderTodayView(state, selectedDay) {
   const cur = getCurrentSlot(state);
   const needs = computeNeeds(state.profile);
-  const dayStats = computeDayNutrition(state, selectedDay, resolveMeal);
+  const isoDate = dateForWeekDay(selectedDay);
+  const log = getDailyLog(state, isoDate);
+  const dayStats = computeDayNutrition(state, selectedDay, resolveMeal, isoDate);
 
   const dayTabs = `<div class="days" role="tablist" aria-label="Jours de la semaine">
     ${DAYS.map(
@@ -97,11 +99,13 @@ export function renderTodayView(state, selectedDay) {
 
   let gaugesHtml = '';
   if (needs) {
-    gaugesHtml = `<section class="card" aria-label="Objectifs nutritionnels du jour">
+    const waterTargetMl = Math.round(needs.waterL * 1000);
+    const waterPct = Math.min(100, Math.max(0, (log.waterMl / Math.max(1, waterTargetMl)) * 100));
+    gaugesHtml = `<section class="card stack" aria-label="Objectifs nutritionnels du jour">
       <div class="card-title-row">
         <div>
-          <h3>Nutrition — ${esc(DAYS[selectedDay])}</h3>
-          <p class="muted" style="font-size:0.84rem">Planifié hors sautés · Mangé : <strong class="num">${Math.round(dayStats.eaten.kcal)} kcal</strong> / ${Math.round(needs.target)} kcal${dayStats.untrackedCount ? ` · ${dayStats.untrackedCount} repas sans macros` : ''}</p>
+          <h3>Nutrition — ${esc(DAYS[selectedDay])} <span class="muted num" style="font-weight:400;font-size:0.82rem">(${esc(isoDate)})</span></h3>
+          <p class="muted" style="font-size:0.84rem">Planifié + extras · Mangé : <strong class="num">${Math.round(dayStats.eaten.kcal)} kcal</strong> / ${Math.round(needs.target)} kcal${dayStats.extrasCount ? ` · ${dayStats.extrasCount} extra(s) (+${Math.round(dayStats.extrasTotal.kcal)} kcal)` : ''}${dayStats.untrackedCount ? ` · ${dayStats.untrackedCount} repas sans macros` : ''}</p>
         </div>
         <button type="button" class="soft" data-act="view" data-v="profile" style="min-height:36px;font-size:0.82rem">Ajuster</button>
       </div>
@@ -111,8 +115,64 @@ export function renderTodayView(state, selectedDay) {
         ${renderGauge('Glucides', dayStats.planned.c, needs.c, 'g', 'c')}
         ${renderGauge('Lipides', dayStats.planned.f, needs.f, 'g', 'f')}
       </div>
+      <div class="water-row">
+        <div class="gauge" style="flex:1 1 200px">
+          <div class="gauge-top"><span>Hydratation</span><strong>${(log.waterMl / 1000).toFixed(2)} / ${needs.waterL.toFixed(1)} L</strong></div>
+          <div class="track"><div class="fill c" style="width:${waterPct.toFixed(1)}%"></div></div>
+        </div>
+        <div class="water-btns">
+          <button type="button" class="soft" data-act="water-add" data-date="${esc(isoDate)}" data-ml="-250">−250 ml</button>
+          <button type="button" class="soft" data-act="water-add" data-date="${esc(isoDate)}" data-ml="250">+250 ml</button>
+          <button type="button" class="pri" data-act="water-add" data-date="${esc(isoDate)}" data-ml="500">+500 ml</button>
+        </div>
+      </div>
     </section>`;
   }
+
+  const showApplyWeight = log.weightKg !== null && Number(log.weightKg) !== Number(state.profile?.weightKg);
+  const extrasList = log.extras.length
+    ? `<div class="extras-list">${log.extras
+        .map(
+          (ex) => `<div class="chk-row">
+            <div>
+              <strong>${esc(ex.label)}</strong>
+              <span class="chk-qty">${ex.kcal} kcal · P ${ex.p}g · G ${ex.c}g · L ${ex.f}g</span>
+            </div>
+            <button type="button" class="icon-btn soft" data-act="extra-del" data-date="${esc(isoDate)}" data-id="${esc(ex.id)}" aria-label="Supprimer ${esc(ex.label)}" style="width:36px;min-height:36px">×</button>
+          </div>`
+        )
+        .join('')}</div>`
+    : `<p class="muted" style="font-size:0.84rem">Aucun extra hors-planning ce jour.</p>`;
+
+  const logHtml = `<section class="card stack" aria-label="Suivi du jour et extras">
+    <div class="card-title-row">
+      <div>
+        <h3>Suivi du jour & Extras</h3>
+        <p class="muted" style="font-size:0.82rem">Synchronisé avec Obsidian via <code>daily-cuisine.json</code>.</p>
+      </div>
+      ${showApplyWeight ? `<button type="button" class="soft" data-act="apply-weight-profile" data-w="${esc(log.weightKg)}" style="min-height:36px;font-size:0.8rem">Appliquer ${esc(log.weightKg)} kg au profil</button>` : ''}
+    </div>
+    <div class="three-col">
+      <label class="field">Poids matin (kg)
+        <input type="number" step="0.1" min="35" max="250" data-log="weightKg" data-date="${esc(isoDate)}" value="${esc(log.weightKg ?? '')}" placeholder="Ex. 73.5">
+      </label>
+      <label class="field">Sommeil (h)
+        <input type="number" step="0.25" min="0" max="24" data-log="sleepHours" data-date="${esc(isoDate)}" value="${esc(log.sleepHours ?? '')}" placeholder="Ex. 7.5">
+      </label>
+      <label class="field">Énergie (/10)
+        <input type="number" step="0.5" min="0" max="10" data-log="energy" data-date="${esc(isoDate)}" value="${esc(log.energy ?? '')}" placeholder="Ex. 8">
+      </label>
+    </div>
+    ${extrasList}
+    <div class="extra-form">
+      <input type="text" id="extra-label" placeholder="Extra (ex. Shaker whey, fruit…)" aria-label="Libellé de l'extra">
+      <input type="number" id="extra-kcal" min="0" placeholder="kcal" aria-label="Calories">
+      <input type="number" id="extra-p" min="0" step="0.1" placeholder="P (g)" aria-label="Protéines">
+      <input type="number" id="extra-c" min="0" step="0.1" placeholder="G (g)" aria-label="Glucides">
+      <input type="number" id="extra-f" min="0" step="0.1" placeholder="L (g)" aria-label="Lipides">
+      <button type="button" class="pri" data-act="extra-add" data-date="${esc(isoDate)}">+ Extra</button>
+    </div>
+  </section>`;
 
   const cardsHtml = `<section class="meal-list" aria-label="Créneaux de la journée">
     ${(state.slots || []).map((slot, sIdx) => {
@@ -139,5 +199,5 @@ export function renderTodayView(state, selectedDay) {
     }).join('')}
   </section>`;
 
-  return `${dayTabs}${heroHtml}${gaugesHtml}${cardsHtml}`;
+  return `${dayTabs}${heroHtml}${gaugesHtml}${logHtml}${cardsHtml}`;
 }

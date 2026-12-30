@@ -388,5 +388,23 @@
     { "id": "s-15", "group": "Sans lactose & épicerie", "name": "Crème de soja", "qty": "300 ml", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" },
     { "id": "s-16", "group": "Collations", "name": "Yaourts au soja", "qty": "x7", "done": false, "auto": false, "updatedAt": "2026-12-29T00:00:00.000Z" }
   ],
-  "deletedShopping": []
+  "deletedShopping": [],
+  "dailyLogs": {},
+  "weekHistory": [],
+  "pantry": [
+    "huile d'olive",
+    "huile de colza",
+    "levure chimique",
+    "moutarde",
+    "sauce soja",
+    "aneth"
+  ],
+  "shopGroupOrder": [
+    "Protéines & poisson",
+    "Pancakes",
+    "Féculents & légumes",
+    "Sans lactose & épicerie",
+    "Collations",
+    "Depuis le planning"
+  ]
 }
